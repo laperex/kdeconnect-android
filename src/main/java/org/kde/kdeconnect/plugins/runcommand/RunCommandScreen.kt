@@ -1,6 +1,7 @@
 package org.kde.kdeconnect.plugins.runcommand
 
 import androidx.activity.OnBackPressedDispatcher
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -20,6 +21,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.FloatingActionButton
@@ -59,10 +61,12 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.kde.kdeconnect.Device
+import org.kde.kdeconnect.ui.compose.CatppuccinBlackColors
 import org.kde.kdeconnect.ui.compose.KdeDropdownMenuItem
 import org.kde.kdeconnect.ui.compose.KdeOverflowMenu
 import org.kde.kdeconnect.ui.compose.KdeTheme
 import org.kde.kdeconnect.ui.compose.KdeTopAppBar
+import org.kde.kdeconnect.ui.compose.LocalIsAmoled
 import org.kde.kdeconnect.ui.compose.components.DeviceDisconnectedOverlay
 import org.kde.kdeconnect_tp.R
 import kotlin.time.Duration.Companion.seconds
@@ -209,7 +213,11 @@ fun RunCommandScreen(
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis,
                                         style = MaterialTheme.typography.bodyMedium,
-                                        color = Color.Gray,
+                                        color = if (LocalIsAmoled.current) {
+                                            MaterialTheme.colorScheme.onSurfaceVariant
+                                        } else {
+                                            Color.Gray
+                                        },
                                     )
                                 }
                             }
@@ -273,11 +281,19 @@ private fun OutputCard(
         }
     }
 
+    val isAmoled = LocalIsAmoled.current
     Card(
         modifier = Modifier
             .fillMaxWidth()
             .height(300.dp)
-            .padding(horizontal = 20.dp, vertical = 10.dp)
+            .padding(horizontal = 20.dp, vertical = 10.dp),
+        colors = if (isAmoled) {
+            CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
+        } else {
+            CardDefaults.cardColors()
+        },
+        border = if (isAmoled) BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant) else null,
+        elevation = if (isAmoled) CardDefaults.cardElevation(defaultElevation = 0.dp) else CardDefaults.cardElevation(),
     ) {
         if (outputList.isNotEmpty()) {
             Box {
@@ -295,7 +311,9 @@ private fun OutputCard(
                             style = MaterialTheme.typography.bodyLarge,
                             fontWeight = if (text.isCommand) FontWeight.ExtraBold else FontWeight.Normal,
                             color = when (text.commandStatus) {
-                                RunCommandStatus.COMMAND_SUCCESSFUL -> Color(0xFF2E7D32)
+                                RunCommandStatus.COMMAND_SUCCESSFUL -> {
+                                    if (isAmoled) CatppuccinBlackColors.Success else Color(0xFF2E7D32)
+                                }
                                 RunCommandStatus.COMMAND_FAILED -> MaterialTheme.colorScheme.error
                                 else -> Color.Unspecified
                             }

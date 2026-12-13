@@ -73,6 +73,7 @@ import org.kde.kdeconnect.ui.compose.KdeButton
 import org.kde.kdeconnect.ui.compose.KdeDropdownMenuItem
 import org.kde.kdeconnect.ui.compose.KdeOverflowMenu
 import org.kde.kdeconnect.ui.compose.KdeTheme
+import org.kde.kdeconnect.ui.compose.LocalIsAmoled
 import org.kde.kdeconnect.ui.compose.KdeTopAppBar
 import org.kde.kdeconnect.ui.compose.components.DeviceDisconnectedOverlay
 import org.kde.kdeconnect_tp.R
@@ -395,7 +396,7 @@ class PresenterActivity : AppCompatActivity(), SensorEventListener, OnSharedPref
                         .weight(1f)
                         .height(72.dp)
                         .semantics { contentDescription = zoomOutDescription },
-                    shape = RoundedCornerShape(24.dp),
+                    shape = if (LocalIsAmoled.current) MaterialTheme.shapes.small else RoundedCornerShape(24.dp),
                     colors = ButtonDefaults.filledTonalButtonColors(),
                 ) {
                     Text("−", style = MaterialTheme.typography.displaySmall)
@@ -409,7 +410,7 @@ class PresenterActivity : AppCompatActivity(), SensorEventListener, OnSharedPref
                         .weight(1f)
                         .height(72.dp)
                         .semantics { contentDescription = zoomInDescription },
-                    shape = RoundedCornerShape(24.dp),
+                    shape = if (LocalIsAmoled.current) MaterialTheme.shapes.small else RoundedCornerShape(24.dp),
                     colors = ButtonDefaults.filledTonalButtonColors(),
                 ) {
                     Text("+", style = MaterialTheme.typography.displaySmall)

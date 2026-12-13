@@ -79,6 +79,12 @@ class ShareSettingsFragment : PluginSettingsFragment() {
     companion object {
         private const val PREFERENCE_CUSTOMIZE_DESTINATION = "share_destination_custom"
         private const val PREFERENCE_DESTINATION = "share_destination_folder_uri"
+        const val PREFERENCE_AUTO_SEND_SINGLE_DEVICE = "share_auto_send_single_device"
+
+        fun isAutoSendSingleDeviceEnabled(context: Context): Boolean {
+            return PreferenceManager.getDefaultSharedPreferences(context)
+                .getBoolean(PREFERENCE_AUTO_SEND_SINGLE_DEVICE, true)
+        }
 
         fun newInstance(pluginKey: String, deviceId: String, layout: Int): ShareSettingsFragment {
             val fragment = ShareSettingsFragment()

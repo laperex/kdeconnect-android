@@ -15,6 +15,7 @@ SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted
   -->
     <string name="kde_connect">KDE Connect</string>
     <string name="manifest_label_share">Send to Device</string>
+    <string name="manifest_label_direct_share">Direct Send</string>
     <string name="foreground_notification_no_devices">Not connected to any device</string>
     <string name="foreground_notification_devices">Connected to: %s</string>
     <string name="foreground_notification_send_clipboard">Send Clipboard</string>
@@ -542,18 +543,21 @@ SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted
 
     <string name="theme_dialog_title">Choose theme</string>
     <string-array name="theme_list">
+      <item>Catppuccin Black (AMOLED)</item>
       <item>Set by Battery Saver</item>
       <item>Light</item>
       <item>Dark</item>
     </string-array>
 
     <string-array name="theme_list_v28">
+      <item>Catppuccin Black (AMOLED)</item>
       <item>System Default</item>
       <item>Light</item>
       <item>Dark</item>
     </string-array>
 
     <string-array name="theme_list_values" translatable="false">
+      <item>amoled</item>
       <item>default</item>
       <item>light</item>
       <item>dark</item>
@@ -670,4 +674,8 @@ SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted
     <string name="pref_mpris_volume_control_summary">Control the connected device\'s media volume using this phone\'s hardware buttons</string>
 
     <string name="pref_notification_screen_off_key" translatable="false">pref_notification_screen_off</string>
+
+    <string name="share_auto_send_single_device">Direct send to single connected device</string>
+    <string name="share_auto_send_single_device_summary">Send immediately without showing the device picker when only one connected device is available</string>
+    <string name="share_sending_to">Sending to %s</string>
 </resources>

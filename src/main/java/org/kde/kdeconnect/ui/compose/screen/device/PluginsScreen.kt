@@ -6,6 +6,7 @@
 
 package org.kde.kdeconnect.ui.compose.screen.device
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -17,6 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -43,6 +45,7 @@ import org.kde.kdeconnect.plugins.ping.PingPlugin
 import org.kde.kdeconnect.plugins.presenter.PresenterPlugin
 import org.kde.kdeconnect.plugins.runcommand.RunCommandPlugin
 import org.kde.kdeconnect.ui.compose.KdeTheme
+import org.kde.kdeconnect.ui.compose.LocalIsAmoled
 import org.kde.kdeconnect.ui.compose.components.KdeThemePreviews
 import org.kde.kdeconnect_tp.R
 
@@ -151,8 +154,16 @@ private fun PluginButton(
     modifier: Modifier,
     onClick: () -> Unit
 ) {
+    val isAmoled = LocalIsAmoled.current
     Card(
         shape = MaterialTheme.shapes.medium,
+        colors = if (isAmoled) {
+            CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
+        } else {
+            CardDefaults.cardColors()
+        },
+        border = if (isAmoled) BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant) else null,
+        elevation = if (isAmoled) CardDefaults.cardElevation(defaultElevation = 0.dp) else CardDefaults.cardElevation(),
         modifier = modifier.semantics { role = Role.Button },
         onClick = onClick
     ) {

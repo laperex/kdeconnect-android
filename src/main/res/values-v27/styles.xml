@@ -15,6 +15,12 @@ SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted
 
     <style name="KdeConnectTheme" parent="KdeConnectThemeBase.V27" />
 
+    <style name="KdeConnectTheme.CatppuccinBlack" parent="KdeConnectThemeBase.CatppuccinBlack">
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+
     <style name="PreferenceThemeOverlay" parent="BasePreferenceThemeOverlay">
         <item name="preferenceCategoryTitleTextColor">?android:attr/colorAccent</item>
         <!--Applying m3 style switch-->

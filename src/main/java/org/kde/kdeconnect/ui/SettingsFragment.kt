@@ -137,6 +137,7 @@ class SettingsFragment : PreferenceFragmentCompat() {
         onPreferenceChangeListener = Preference.OnPreferenceChangeListener { _: Preference?, new: Any? ->
             if (new is String) {
                 applyTheme(new)
+                view?.post { activity?.recreate() }
             }
             true
         }

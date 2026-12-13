@@ -9,8 +9,10 @@ import android.Manifest
 import android.app.Activity
 import android.content.ClipData
 import android.content.ClipboardManager
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Handler
@@ -24,6 +26,8 @@ import androidx.core.content.pm.ShortcutInfoCompat
 import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.graphics.drawable.IconCompat
 import androidx.core.net.toUri
+import org.kde.kdeconnect.Device
+import org.kde.kdeconnect.KdeConnect
 import org.kde.kdeconnect.NetworkPacket
 import org.kde.kdeconnect.helpers.FilesHelper.uriToNetworkPacket
 import org.kde.kdeconnect.helpers.IntentHelper
@@ -50,6 +54,7 @@ class SharePlugin : Plugin() {
 
     override fun onCreate() {
         createOrUpdateDynamicShortcut()
+        updateDirectShareAlias(context)
         // Deliver URLs previously shared to this device now that it's connected
         deliverPreviouslySentIntents()
     }
@@ -65,6 +70,7 @@ class SharePlugin : Plugin() {
                 ShortcutManagerCompat.removeLongLivedShortcuts(context,listOf(shortcut.id))
             }
         }
+        updateDirectShareAlias(context)
     }
 
     private fun createOrUpdateDynamicShortcut(shortcutToUpdate: ShortcutInfoCompat? = null) {
@@ -79,6 +85,8 @@ class SharePlugin : Plugin() {
         val shortcut = ShortcutInfoCompat.Builder(context, device.deviceId)
             .setIntent(shortcutIntent)
             .setIcon(icon)
+            .setLongLived(true)
+            .setRank(0)
             .setShortLabel(
                 if (shortcutToUpdate == null) {
                     device.name
@@ -331,5 +339,40 @@ class SharePlugin : Plugin() {
         internal const val KEY_TOTAL_PAYLOAD_SIZE: String = "totalPayloadSize"
 
         internal const val KEY_UNREACHABLE_URL_LIST: String = "key_unreachable_url_list"
+
+        private const val DIRECT_SHARE_ALIAS_CLASS = "org.kde.kdeconnect.plugins.share.DirectShareActivity"
+
+        fun connectedShareableDevices(devices: Collection<Device>): List<Device> {
+            val sharePluginKey = getPluginKey(SharePlugin::class.java)
+            return devices.filter { device ->
+                device.isPaired && device.isReachable && device.isPluginEnabled(sharePluginKey)
+            }
+        }
+
+        fun resolveSingleConnectedDeviceId(
+            devices: Collection<Device>,
+            autoSendEnabled: Boolean,
+        ): String? {
+            if (!autoSendEnabled) return null
+            return connectedShareableDevices(devices).singleOrNull()?.deviceId
+        }
+
+        fun updateDirectShareAlias(context: Context) {
+            try {
+                val shouldEnable = connectedShareableDevices(KdeConnect.getInstance().devices.values).size == 1
+                val desiredState = if (shouldEnable) {
+                    PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+                } else {
+                    PackageManager.COMPONENT_ENABLED_STATE_DISABLED
+                }
+                val pm = context.packageManager
+                val component = ComponentName(context, DIRECT_SHARE_ALIAS_CLASS)
+                if (pm.getComponentEnabledSetting(component) != desiredState) {
+                    pm.setComponentEnabledSetting(component, desiredState, PackageManager.DONT_KILL_APP)
+                }
+            } catch (e: Exception) {
+                Log.w(TAG, "Failed to update DirectShareActivity alias state", e)
+            }
+        }
     }
 }

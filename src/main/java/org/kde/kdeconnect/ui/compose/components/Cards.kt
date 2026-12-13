@@ -6,6 +6,7 @@
 
 package org.kde.kdeconnect.ui.compose.components
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -20,6 +21,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import org.kde.kdeconnect.ui.compose.KdeTheme
+import org.kde.kdeconnect.ui.compose.LocalIsAmoled
 
 @Composable
 fun KdeCard(
@@ -27,13 +29,19 @@ fun KdeCard(
     content: @Composable (ColumnScope.() -> Unit),
     onClick: () -> Unit
 ) {
+    val isAmoled = LocalIsAmoled.current
     Card(
         modifier = modifier
             .fillMaxWidth()
             .padding(4.dp)
             .clickable(onClick = onClick),
-        colors = CardDefaults.cardColors(),
-        elevation = CardDefaults.cardElevation(),
+        colors = if (isAmoled) {
+            CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
+        } else {
+            CardDefaults.cardColors()
+        },
+        border = if (isAmoled) BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant) else null,
+        elevation = if (isAmoled) CardDefaults.cardElevation(defaultElevation = 0.dp) else CardDefaults.cardElevation(),
         content = content
     )
 }

@@ -5,6 +5,7 @@
  */
 package org.kde.kdeconnect.base
 
+import android.os.Build
 import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup.MarginLayoutParams
@@ -15,6 +16,7 @@ import androidx.core.view.updateLayoutParams
 import androidx.viewbinding.ViewBinding
 import org.kde.kdeconnect.extensions.getSafeDrawInsets
 import org.kde.kdeconnect.extensions.setOnApplyWindowInsetsListenerCompat
+import org.kde.kdeconnect.ui.ThemeUtil
 
 abstract class BaseActivity<VB: ViewBinding> : AppCompatActivity() {
 
@@ -23,6 +25,9 @@ abstract class BaseActivity<VB: ViewBinding> : AppCompatActivity() {
     open val isScrollable = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+            ThemeUtil.applyActivityTheme(this)
+        }
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         setContentView(binding.root)

@@ -41,6 +41,7 @@ class ShareActivity : BaseActivity<ActivityShareBinding>() {
     private var uiDevices by mutableStateOf<List<DeviceUiModel>>(value = emptyList())
     private var intentHasUrl by mutableStateOf(value = false)
     private var shareStarted = false
+    private var isDirectSending by mutableStateOf(value = false)
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
         val inflater = menuInflater
@@ -67,11 +68,34 @@ class ShareActivity : BaseActivity<ActivityShareBinding>() {
         }, 1500)
     }
 
+    private fun isDirectShareAliasIntent(intent: Intent): Boolean =
+        intent.component?.className == DIRECT_SHARE_ALIAS_CLASS
+
+    private fun resolveTargetDeviceId(intent: Intent): String? {
+        var deviceId = intent.getStringExtra(EXTRA_DEVICE_ID)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && deviceId == null) {
+            deviceId = intent.getStringExtra(Intent.EXTRA_SHORTCUT_ID)
+        }
+        if (deviceId != null) return deviceId
+
+        val forceAutoSend = isDirectShareAliasIntent(intent) ||
+            ShareSettingsFragment.isAutoSendSingleDeviceEnabled(this)
+        return SharePlugin.resolveSingleConnectedDeviceId(
+            devices = KdeConnect.getInstance().devices.values,
+            autoSendEnabled = forceAutoSend,
+        )
+    }
+
     private fun updateDeviceList() {
         val intent = intent
         val action = intent.action
         if (Intent.ACTION_SEND != action && Intent.ACTION_SEND_MULTIPLE != action) {
             finish()
+            return
+        }
+        val autoTargetId = resolveTargetDeviceId(intent)
+        if (autoTargetId != null) {
+            shareToDeviceAndFinish(autoTargetId, intent, showSendingToast = true)
             return
         }
         val devices = KdeConnect.getInstance().devices.values
@@ -84,11 +108,13 @@ class ShareActivity : BaseActivity<ActivityShareBinding>() {
 
     private fun shareToDeviceAndFinish(
         deviceId: String,
-        intent: Intent
+        intent: Intent,
+        showSendingToast: Boolean = false,
     ) {
         // Prevent sharing twice
         if (shareStarted) return
         shareStarted = true
+        isDirectSending = true
 
         val device = KdeConnect.getInstance().getDevice(id = deviceId)
         if (device == null) {
@@ -104,6 +130,9 @@ class ShareActivity : BaseActivity<ActivityShareBinding>() {
             }
             finish()
         } else {
+            if (showSendingToast) {
+                Toast.makeText(this, getString(R.string.share_sending_to, device.name), Toast.LENGTH_SHORT).show()
+            }
             device.getPlugin<SharePlugin>()?.share(intent) {
                 runOnUiThread(this::finish)
             } ?: finish()
@@ -125,6 +154,9 @@ class ShareActivity : BaseActivity<ActivityShareBinding>() {
         super.onCreate(savedInstanceState)
 
         shareStarted = savedInstanceState?.getBoolean(KEY_SHARE_STARTED) ?: false
+        if (shareStarted || resolveTargetDeviceId(intent) != null) {
+            isDirectSending = true
+        }
 
         setSupportActionBar(binding.toolbarLayout.toolbar)
         supportActionBar?.apply {
@@ -136,18 +168,20 @@ class ShareActivity : BaseActivity<ActivityShareBinding>() {
 
         binding.devicesListLayout.composeView.setContent {
             KdeTheme(this) {
-                ShareScreen(
-                    devices = uiDevices,
-                    intentHasUrl = intentHasUrl,
-                    isRefreshing = isRefreshing,
-                    onDeviceClick = { deviceId ->
-                        shareToDeviceAndFinish(
-                            deviceId = deviceId,
-                            intent = intent
-                        )
-                    },
-                    onRefresh = { refreshDevicesAction() }
-                )
+                if (!isDirectSending) {
+                    ShareScreen(
+                        devices = uiDevices,
+                        intentHasUrl = intentHasUrl,
+                        isRefreshing = isRefreshing,
+                        onDeviceClick = { deviceId ->
+                            shareToDeviceAndFinish(
+                                deviceId = deviceId,
+                                intent = intent
+                            )
+                        },
+                        onRefresh = { refreshDevicesAction() }
+                    )
+                }
             }
         }
     }
@@ -156,13 +190,17 @@ class ShareActivity : BaseActivity<ActivityShareBinding>() {
         super.onStart()
 
         val intent = intent
-        var deviceId = intent.getStringExtra(EXTRA_DEVICE_ID)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && deviceId == null) {
-            deviceId = intent.getStringExtra(Intent.EXTRA_SHORTCUT_ID)
+        val action = intent.action
+        if (Intent.ACTION_SEND != action && Intent.ACTION_SEND_MULTIPLE != action) {
+            finish()
+            return
         }
 
-        if (deviceId != null) {
-            shareToDeviceAndFinish(deviceId, intent)
+        val targetDeviceId = resolveTargetDeviceId(intent)
+        if (targetDeviceId != null) {
+            val isExplicitShortcut = intent.getStringExtra(EXTRA_DEVICE_ID) != null ||
+                (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && intent.getStringExtra(Intent.EXTRA_SHORTCUT_ID) != null)
+            shareToDeviceAndFinish(targetDeviceId, intent, showSendingToast = !isExplicitShortcut)
         } else {
             KdeConnect.getInstance().addDeviceListChangedCallback("ShareActivity") {
                 runOnUiThread { updateDeviceList() }
@@ -184,6 +222,7 @@ class ShareActivity : BaseActivity<ActivityShareBinding>() {
 
     companion object {
         const val EXTRA_DEVICE_ID = "deviceId"
+        private const val DIRECT_SHARE_ALIAS_CLASS = "org.kde.kdeconnect.plugins.share.DirectShareActivity"
         private const val KEY_UNREACHABLE_URL_LIST = "key_unreachable_url_list"
         private const val KEY_SHARE_STARTED = "share_started"
     }

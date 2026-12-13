@@ -3,6 +3,29 @@
 
     <color name="launcher_background">#3daee9</color>
 
+    <!-- Catppuccin Black (AMOLED) tokens matching system theme-switch / waybar palette -->
+    <color name="catppuccin_black_bg">#000000</color>
+    <color name="catppuccin_black_surface">#090B10</color>
+    <color name="catppuccin_black_surface_high">#11131C</color>
+    <color name="catppuccin_black_surface_highest">#181B28</color>
+    <color name="catppuccin_black_primary">#D59298</color>
+    <color name="catppuccin_black_on_primary">#000000</color>
+    <color name="catppuccin_black_primary_container">#26181A</color>
+    <color name="catppuccin_black_on_primary_container">#F2EEF1</color>
+    <color name="catppuccin_black_secondary">#8ABEB7</color>
+    <color name="catppuccin_black_on_secondary">#000000</color>
+    <color name="catppuccin_black_secondary_container">#142220</color>
+    <color name="catppuccin_black_on_secondary_container">#F2EEF1</color>
+    <color name="catppuccin_black_tertiary">#FAB387</color>
+    <color name="catppuccin_black_on_tertiary">#000000</color>
+    <color name="catppuccin_black_foreground">#F2EEF1</color>
+    <color name="catppuccin_black_foreground_variant">#B8B3BA</color>
+    <color name="catppuccin_black_muted">#585B70</color>
+    <color name="catppuccin_black_outline_variant">#313244</color>
+    <color name="catppuccin_black_error">#F38BA8</color>
+    <color name="catppuccin_black_on_error">#000000</color>
+    <color name="catppuccin_black_error_container">#2B1219</color>
+
     <!-- Whenever possible, don't hardcode colors here and rely on the default ones (eg: from the system or user theme) -->
 
 </resources>

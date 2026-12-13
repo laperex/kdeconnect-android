@@ -32,4 +32,11 @@ SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted
         android:summary="@string/share_notification_preference_summary"
         android:title="@string/share_notification_preference" />
 
+    <SwitchPreference
+        android:id="@+id/share_auto_send_single_device"
+        android:defaultValue="true"
+        android:key="share_auto_send_single_device"
+        android:summary="@string/share_auto_send_single_device_summary"
+        android:title="@string/share_auto_send_single_device" />
+
 </PreferenceScreen>

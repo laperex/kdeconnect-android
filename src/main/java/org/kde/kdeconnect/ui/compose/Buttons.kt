@@ -16,6 +16,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -71,7 +72,7 @@ fun KdeButton(
         onClick = onClick,
         modifier = modifier,
 //        shape = RoundedCornerShape(cornerSize),
-        shape = RoundedCornerShape(24.dp),
+        shape = if (LocalIsAmoled.current) MaterialTheme.shapes.small else RoundedCornerShape(24.dp),
         colors = colors,
 //        interactionSource = interactionSource,
         content = {
